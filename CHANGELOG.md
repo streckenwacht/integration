@@ -6,6 +6,7 @@ Alle Änderungen an Streckenwacht, neueste zuerst. Die Einträge entsprechen den
 
 ### Geändert
 
+- **Kartenkarte übersichtlicher:** Stau ist jetzt braun statt dunkelrot und so nicht mehr mit Sperrung (rot) zu verwechseln. Die Legende nennt auch die gestrichelten Kreise (Beobachtungsbereich), und beim Drüberfahren mit der Maus zeigt eine Meldung kurz, was und wo sie ist; ein Klick öffnet wie bisher alle Angaben.
 - **Hinweis auf fehlende Quellen.** Der Schritt „Datenquellen“ eines Beobachtungsbereichs sagt jetzt, wohin man sich wenden kann, wenn für die eigene Region eine Quelle fehlt, am besten mit einem Link auf offene Daten der Stadt oder des Landes.
 - **README:** Hinweis aufs fehlende Icon im alten HACS-Dashboard entfernt (seit Home Assistant 2026.11 gibt es den Marketplace).
 - **README:** Fragen, Ideen und Erfahrungen gern in den neuen GitHub-Discussions; Fehler weiter als Issue.

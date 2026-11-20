@@ -22,7 +22,8 @@ const DATA_REFRESH_MS = 5 * 60 * 1000;
 const COLORS = {
   closure: "#d32f2f",
   roadworks: "#f57c00",
-  traffic_jam: "#8e0000",
+  // Brown, not a dark red: next to the closure's red it was hard to tell apart.
+  traffic_jam: "#6d4c41",
   accident: "#7b1fa2",
   warning: "#fbc02d",
 };
@@ -43,6 +44,7 @@ const TEXT = {
     traffic_jam: "Stau",
     accident: "Unfall",
     warning: "Warnung",
+    area: "Beobachtungsbereich",
     now: "aktuell",
     from: "ab",
     until: "bis",
@@ -64,6 +66,7 @@ const TEXT = {
     traffic_jam: "Traffic jam",
     accident: "Accident",
     warning: "Warning",
+    area: "Observation area",
     now: "now",
     from: "from",
     until: "until",
@@ -218,6 +221,7 @@ class StreckenwachtMapCard extends HTMLElement {
           border-radius: 10px; padding: 1px 8px 1px 6px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
         .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px;
           vertical-align: -1px; }
+        .chip i.area { box-sizing: border-box; border: 1.5px dashed var(--primary-color, #03a9f4); }
         .notice { position: absolute; z-index: 660; top: 8px; left: 50px; right: 8px; padding: 6px 10px;
           font-size: 13px; background: var(--card-background-color); color: var(--primary-text-color);
           border-left: 4px solid var(--warning-color, #ffa600); border-radius: 4px; }
@@ -377,11 +381,12 @@ class StreckenwachtMapCard extends HTMLElement {
         fillOpacity: p.active ? 0.3 : 0.12,
       };
       const popup = this._popup(p);
+      const tip = [t[p.type] || p.type, p.title].filter(Boolean).join(" · ");
       const layers = [
         L.geoJSON(feature, {
           style: () => style,
           pointToLayer: () => L.layerGroup(), // points get the marker below
-        }).bindPopup(popup),
+        }).bindPopup(popup).bindTooltip(escapeHtml(tip), { sticky: true }),
       ];
       const hasPoint = p.latitude != null && p.longitude != null;
       if (hasPoint) {
@@ -392,7 +397,7 @@ class StreckenwachtMapCard extends HTMLElement {
             weight: 2,
             fillColor: color,
             fillOpacity: p.active ? 0.95 : 0.6,
-          }).bindPopup(popup),
+          }).bindPopup(popup).bindTooltip(escapeHtml(tip)),
         );
       }
       const severity = SEVERITY.indexOf(p.type);
@@ -420,7 +425,7 @@ class StreckenwachtMapCard extends HTMLElement {
     const types = [...new Set(shown.map((f) => f.properties.type))];
     this._legend.innerHTML = types
       .map((type) => `<span class="chip"><i style="background:${COLORS[type]}"></i>${t[type] || type}</span>`)
-      .join("");
+      .join("") + (circles.length ? `<span class="chip"><i class="area"></i>${t.area}</span>` : "");
     if (!this._userMoved) this._fit();
     this._cluster(); // fitting may not change the zoom: no zoomend then
   }
