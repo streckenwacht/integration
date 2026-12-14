@@ -1,7 +1,10 @@
 name: Release
 
-# Copies: eilwacht, einspeisewacht, speicherwacht, tarifwacht, waermewacht
-# (.github/workflows/release-asset.yml, all verbatim with their own domain).
+# Copies: eilwacht/.github/workflows/release-asset.yml,
+# einspeisewacht/.github/workflows/release-asset.yml,
+# speicherwacht/.github/workflows/release-asset.yml,
+# tarifwacht/.github/workflows/release-asset.yml,
+# waermewacht/.github/workflows/release-asset.yml (verbatim, own domain).
 
 # Pushing a tag vX.Y.Z publishes the release. The workflow checks the tag
 # against manifest.json and main, builds streckenwacht.zip and creates the
