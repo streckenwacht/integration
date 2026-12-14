@@ -1,44 +1,89 @@
-name: Release-ZIP
+name: Release
 
-# HACS installs the integration from streckenwacht.zip attached to each
-# release (hacs.json: zip_release), so GitHub counts the downloads. The ZIP
-# holds the files of custom_components/streckenwacht at its root. On demand
-# for an existing tag, e.g. to repair or backfill a release.
+# Pushing a tag vX.Y.Z publishes the release. The workflow checks the tag
+# against manifest.json and main, builds streckenwacht.zip and creates the
+# release with the ZIP attached and the text from docs/release-notes/<tag>.md.
+# HACS installs that ZIP (hacs.json: zip_release); it holds the files of
+# custom_components/streckenwacht at its root, and GitHub counts the downloads.
+#
+# The release is created with GITHUB_TOKEN, so github-actions[bot] is its
+# author, not a personal account. When GitHub suspended the owner's account in
+# November 2026, it hid every release that account had created, and HACS
+# stopped offering updates. A release created by GITHUB_TOKEN starts no further
+# workflows, so the ZIP is attached in the same run.
+#
+# On demand for an existing tag: replace or backfill the ZIP of an existing
+# release, or create a release that is missing.
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: Release-Tag, z. B. v0.7.2
+        description: Release-Tag, z. B. v0.10.1
         required: true
 
 permissions:
   contents: write
 
 jobs:
-  zip:
+  release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - name: Check version
+          fetch-depth: 0
+      - name: Look for an existing release
+        id: state
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG exists."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG does not exist yet."
+          fi
+      - name: Stop if a pushed tag already has a release
+        # E.g. an old tag pushed again by `git push --tags`: leave it alone.
+        if: github.event_name == 'push' && steps.state.outputs.exists == 'true'
+        run: echo "::notice::Release $TAG already exists, nothing to do."
+      - name: Check tag, main and release notes
         # A tag must match the version in manifest.json, or HACS shows nonsense.
-        # Older releases (backfill) may predate this rule.
-        if: github.event_name == 'release'
+        # The tagged commit must be on main (the demo and the docs follow main).
+        if: steps.state.outputs.exists == 'false'
         run: |
           version=$(jq -r .version custom_components/streckenwacht/manifest.json)
-          test "v$version" = "$TAG" || { echo "manifest.json: $version, Tag: $TAG"; exit 1; }
+          test "v$version" = "$TAG" || { echo "::error::manifest.json: $version, Tag: $TAG"; exit 1; }
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$TAG" FETCH_HEAD || { echo "::error::$TAG is not on main"; exit 1; }
+          # Notes from the tagged commit, else from main: tags cannot move, so
+          # notes forgotten in the tag can follow on main (then run by hand).
+          file="docs/release-notes/$TAG.md"
+          git show "$TAG:$file" > "$RUNNER_TEMP/notes.md" 2> /dev/null \
+            || git show "FETCH_HEAD:$file" > "$RUNNER_TEMP/notes.md" 2> /dev/null \
+            || { echo "::error::$file is missing in $TAG and on main"; exit 1; }
+          test -s "$RUNNER_TEMP/notes.md" || { echo "::error::$file is empty"; exit 1; }
       - name: Build ZIP
+        if: github.event_name == 'workflow_dispatch' || steps.state.outputs.exists == 'false'
         run: |
           cd custom_components/streckenwacht
           zip -r -X "$GITHUB_WORKSPACE/streckenwacht.zip" . -x '*__pycache__*'
           unzip -l "$GITHUB_WORKSPACE/streckenwacht.zip" | tail -1
           unzip -l "$GITHUB_WORKSPACE/streckenwacht.zip" | grep -q ' manifest.json$'
-      - name: Attach to release
+      - name: Create the release
+        # Always a regular release marked latest, also for betas: with a
+        # prerelease HACS takes the latest commit and finds no ZIP there.
+        # The title is the tag, or HACS shows "v0.3.0 - 0.3.0".
+        if: steps.state.outputs.exists == 'false'
+        run: >-
+          gh release create "$TAG" streckenwacht.zip
+          --verify-tag --latest --title "$TAG"
+          --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Replace the ZIP of the existing release
+        if: github.event_name == 'workflow_dispatch' && steps.state.outputs.exists == 'true'
         run: gh release upload "$TAG" streckenwacht.zip --clobber
