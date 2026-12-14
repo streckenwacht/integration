@@ -3,6 +3,12 @@
 Pushing a tag vX.Y.Z makes .github/workflows/release-asset.yml create the
 release with the text of docs/release-notes/vX.Y.Z.md. HACS shows that text in
 the update entity, English first, German below (CLAUDE.md, "Release-Notes").
+
+Copies: eilwacht/tests/test_release_notes.py,
+einspeisewacht/tests/test_release_notes.py,
+speicherwacht/tests/test_release_notes.py,
+tarifwacht/tests/test_release_notes.py,
+waermewacht/tests/test_release_notes.py (all verbatim).
 """
 
 from __future__ import annotations
@@ -32,13 +38,14 @@ def notes_files() -> list[Path]:
 
 
 def test_changelog_sections_found() -> None:
-    assert "Unveröffentlicht" in changelog_sections()
-    assert "0.10.0" in changelog_sections()
+    sections = changelog_sections()
+    assert "Unveröffentlicht" in sections
+    assert any(re.fullmatch(r"\d+\.\d+\.\d+(b\d+)?", key) for key in sections)
 
 
 @pytest.mark.parametrize("path", notes_files(), ids=lambda p: p.name)
 def test_release_notes(path: Path) -> None:
-    assert re.fullmatch(r"v\d+\.\d+\.\d+(b\d)?\.md", path.name), path.name
+    assert re.fullmatch(r"v\d+\.\d+\.\d+(b\d+)?\.md", path.name), path.name
     lines = path.read_text(encoding="utf-8").strip().splitlines()
     assert lines[0] == FIRST_LINE
     # HACS puts "---" between the notes of several releases itself.
