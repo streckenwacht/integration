@@ -4,6 +4,8 @@ Alle Änderungen an Streckenwacht, neueste zuerst. Die Einträge entsprechen den
 
 ## Unveröffentlicht
 
+## 0.10.1 – 2026-12-16
+
 ### Geändert
 
 - **Kartenkarte übersichtlicher:** Stau ist jetzt braun statt dunkelrot und so nicht mehr mit Sperrung (rot) zu verwechseln. Die Legende nennt auch die gestrichelten Kreise (Beobachtungsbereich), und beim Drüberfahren mit der Maus zeigt eine Meldung kurz, was und wo sie ist; ein Klick öffnet wie bisher alle Angaben.
