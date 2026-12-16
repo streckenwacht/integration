@@ -341,7 +341,7 @@ entities:
 
 ### Streckenwacht map card
 
-Streckenwacht ships its own dashboard card: it shows the reports of one or more areas with their real geometry – roadworks and closures as lines or areas along the road, coloured by type (closure red, roadworks orange, traffic jam dark red, accident purple, warning yellow). Reports starting within the next 14 days are drawn pale and dashed. Tapping one shows title, period, description and source(s); the map fits the areas' circles. A report lying in several areas is shown once. When zoomed out, nearby reports are grouped into circles with their count (coloured by the most severe one); tapping one zooms in, and from street level on every report is drawn on its own.
+Streckenwacht ships its own dashboard card: it shows the reports of one or more areas with their real geometry – roadworks and closures as lines or areas along the road, coloured by type (closure red, roadworks orange, traffic jam brown, accident purple, warning yellow; the legend also names the dashed circles of the areas). Reports starting within the next 14 days are drawn pale and dashed. Hovering with the mouse briefly shows what and where a report is; tapping one shows title, period, description and source(s). The map fits the areas' circles. A report lying in several areas is shown once. When zoomed out, nearby reports are grouped into circles with their count (coloured by the most severe one); tapping one zooms in, and from street level on every report is drawn on its own.
 
 <img src="https://raw.githubusercontent.com/streckenwacht/integration/main/assets/screenshots/streckenwacht_karte.png" alt="Streckenwacht map card: traffic jam as a line on the A81 with popup, roadworks near Leonberg" width="726">
 
