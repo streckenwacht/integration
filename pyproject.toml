@@ -9,23 +9,21 @@ requires-python = ">=3.14.2"
 [dependency-groups]
 # Local development (works on Windows): imports Home Assistant, runs provider tests.
 dev = [
-    "homeassistant==2026.10.4",
+    "homeassistant==2026.12.2",
     "pytest",
     "pytest-asyncio",
     "ruff",
 ]
-# Home Assistant test harness. Linux only (needs fcntl), installed in CI.
-# Its version must pin the same homeassistant version as the dev group.
+# Home Assistant's own test harness (successor of the discontinued
+# pytest-homeassistant-custom-component). Linux only (needs fcntl), installed
+# in CI. Same version number as homeassistant in the dev group.
 ha-tests = [
-    "pytest-homeassistant-custom-component==0.13.375",
+    "pytest-homeassistant==2026.12.2",
 ]
 
 [tool.uv]
 package = false
 default-groups = ["dev"]
-# homeassistant 2026.10.4 pins Pillow==12.3.0 (Dependabot alerts, fixed in 13.0.0).
-# Dev environment only; drop once the pinned homeassistant requires Pillow>=13.
-override-dependencies = ["pillow>=13.0.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -33,7 +31,9 @@ pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 # The cache provider leaves undeletable temp dirs on the network drive.
-addopts = "-p no:cacheprovider"
+# pytest-homeassistant: respx's own pytest plugin stays off, so Home Assistant
+# can install its httpx alias before respx is imported (package README).
+addopts = "-p no:cacheprovider -p no:respx"
 
 [tool.ruff]
 target-version = "py314"

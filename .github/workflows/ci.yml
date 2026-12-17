@@ -55,6 +55,8 @@ jobs:
       - name: Install Home Assistant 2026.3
         run: |
           uv venv --python 3.14 .venv-compat
+          # pytest-homeassistant starts with 2026.12; for 2026.3 only its discontinued
+          # predecessor exists (tests/ha/conftest.py maps the module names).
           uv pip install --python .venv-compat "pytest-homeassistant-custom-component==0.13.320"
       - name: Test
         # test_diagnostics starts HA's http server via hass_client; with the 2026.3
