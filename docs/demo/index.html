@@ -3,11 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Streckenwacht – Demo</title>
+    <title>Baustellen, Staus und Sperrungen in Home Assistant – Streckenwacht</title>
     <meta
       name="description"
-      content="Streckenwacht zum Ausprobieren: Kartenkarte, Statuskacheln, Meldungen, Verlauf und Kalender eines Beobachtungsbereichs."
+      content="Was ist auf deiner Strecke los? Kostenlose Integration für Home Assistant: Baustellen, Sperrungen, Staus und Unfälle aus offenen Daten, mit Karte, Kalender und Meldungen. Zum Ausprobieren."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Streckenwacht" />
+    <meta property="og:title" content="Baustellen, Staus und Sperrungen in Home Assistant – Streckenwacht" />
+    <meta property="og:description" content="Was ist auf deiner Strecke los? Kostenlose Integration für Home Assistant: Baustellen, Sperrungen, Staus und Unfälle aus offenen Daten, mit Karte, Kalender und Meldungen. Zum Ausprobieren." />
+    <meta property="og:url" content="https://streckenwacht.github.io/integration/" />
+    <meta property="og:image" content="https://streckenwacht.github.io/integration/brand/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://streckenwacht.github.io/integration/" />
     <link rel="icon" href="../../custom_components/streckenwacht/brand/icon.png" />
     <link rel="stylesheet" href="../../custom_components/streckenwacht/frontend/leaflet.css" />
     <style>
@@ -320,6 +330,7 @@
       const TEXT = {
         de: {
           demo: "Demo",
+          pageTitle: "Baustellen, Staus und Sperrungen in Home Assistant – Streckenwacht",
           tagline: "So sieht Streckenwacht in Home Assistant aus – zum Ausprobieren.",
           setup: "Beobachtungsbereich",
           lang: "Sprache",
@@ -413,6 +424,7 @@
         },
         en: {
           demo: "demo",
+          pageTitle: "Roadworks, traffic jams and closures in Home Assistant – Streckenwacht",
           tagline: "What Streckenwacht looks like in Home Assistant – try it.",
           setup: "Observation area",
           lang: "Language",
@@ -1003,6 +1015,7 @@
       function applyText() {
         const tx = t();
         document.documentElement.lang = state.lang;
+        if (!params.has("selftest")) document.title = tx.pageTitle;
         for (const el of document.querySelectorAll("[data-t]")) el.textContent = tx[el.dataset.t];
         segment("setup", Object.keys(SETUPS), (v) => tx[v], render);
         segment("time", MOMENTS, (v) => tx.moments[v], render);

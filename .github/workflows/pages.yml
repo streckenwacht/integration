@@ -12,6 +12,7 @@ on:
       - docs/demo/**
       - custom_components/streckenwacht/frontend/**
       - custom_components/streckenwacht/brand/icon.png
+      - assets/github/social-preview-1280x640.png
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -38,6 +39,7 @@ jobs:
           cp -r docs/demo/. _site/
           cp -r custom_components/streckenwacht/frontend _site/frontend
           cp custom_components/streckenwacht/brand/icon.png _site/brand/
+          cp assets/github/social-preview-1280x640.png _site/brand/social-preview.png
           # "./", not "": import() takes "frontend/…" for a package name
           sed -i 's#\.\./\.\./custom_components/streckenwacht/#./#g' _site/index.html
           if grep -n '\.\./' _site/index.html; then
